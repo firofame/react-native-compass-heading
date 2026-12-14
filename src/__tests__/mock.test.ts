@@ -70,6 +70,29 @@ describe('CompassHeading mock', () => {
     await expect(CompassHeading.start(3)).rejects.toThrow(TypeError);
   });
 
+  it('clears the previous callback when a restart fails', async () => {
+    const first = jest.fn();
+    await CompassHeading.start(0, first);
+    setCompassAvailable(false);
+    await expect(CompassHeading.start(0, jest.fn())).rejects.toMatchObject({
+      code: 'not_available',
+    });
+    emitHeading({ heading: 1, accuracy: 1 });
+    expect(first).not.toHaveBeenCalled();
+    expect(isRunning()).toBe(false);
+  });
+
+  it.each([{ useTrueNorth: 'yes' }, { onError: 1 }, null])(
+    'rejects invalid options %p',
+    async (options) => {
+      await expect(
+        // @ts-expect-error Verify the runtime guard for JavaScript callers.
+        CompassHeading.start(0, jest.fn(), options)
+      ).rejects.toThrow(TypeError);
+      expect(isRunning()).toBe(false);
+    }
+  );
+
   it('ignores emits while stopped', () => {
     expect(() => {
       emitHeading({ heading: 1, accuracy: 1 });

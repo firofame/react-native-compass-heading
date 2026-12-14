@@ -36,6 +36,22 @@ const CompassHeadingMock: CompassHeadingModule = {
     if (typeof callback !== 'function') {
       throw new TypeError('callback must be a function');
     }
+    if (
+      options === null ||
+      typeof options !== 'object' ||
+      Array.isArray(options) ||
+      (options.useTrueNorth !== undefined &&
+        typeof options.useTrueNorth !== 'boolean') ||
+      (options.onError !== undefined && typeof options.onError !== 'function')
+    ) {
+      throw new TypeError(
+        'options must contain an optional boolean useTrueNorth and function onError'
+      );
+    }
+    // Like the real wrapper, a new start() drops any existing subscription
+    // before attempting to start.
+    headingCallback = undefined;
+    errorCallback = undefined;
     if (!compassAvailable) {
       throw Object.assign(new Error('Compass is not available'), {
         code: 'not_available',
