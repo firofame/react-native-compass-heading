@@ -55,6 +55,12 @@ jobs:
       - name: Build package
         run: yarn prepare
 
+      - name: Check package
+        run: |
+          yarn check:codegen
+          yarn check:package
+          yarn check:types
+
       - name: Publish package to npmjs
         env:
           NPM_DIST_TAG: ${{ steps.release.outputs.npm-tag }}

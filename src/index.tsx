@@ -10,10 +10,51 @@ import NativeCompassHeading, {
 
 export type { HeadingData, HeadingError } from './NativeCompassHeading';
 
+/** Receives a heading reading. See {@link HeadingData}. */
+export type HeadingCallback = (data: HeadingData) => void;
+
+/** Receives errors that occur after `start()` has resolved. */
+export type HeadingErrorCallback = (error: HeadingError) => void;
+
+/**
+ * Error codes the native modules and JavaScript wrapper report. The type stays
+ * open (`string & {}`) so new native codes do not break exhaustive handling.
+ */
+export type HeadingErrorCode =
+  | 'not_available'
+  | 'failed_start'
+  | 'invalid_update_rate'
+  | 'permission_denied'
+  | 'missing_permission_config'
+  | 'location_disabled'
+  | 'location_unavailable'
+  | 'heading_unavailable'
+  | 'start_cancelled'
+  | (string & {});
+
 export type StartOptions = {
+  /** Correct for magnetic declination using the device location. Default `false`. */
   useTrueNorth?: boolean;
-  onError?: (error: HeadingError) => void;
+  /** Called for errors after startup. Defaults to `console.error`. */
+  onError?: HeadingErrorCallback;
 };
+
+/** Shape of the default export. */
+export interface CompassHeadingModule {
+  /**
+   * Starts heading updates. `degreeUpdateRate` is an angular threshold in
+   * degrees (`0`/`null` = unfiltered), not a time interval.
+   */
+  start(
+    degreeUpdateRate: number | null,
+    callback: HeadingCallback,
+    options?: StartOptions
+  ): Promise<boolean>;
+  /** Removes the subscription and stops native sensors. Safe to repeat. */
+  stop(): Promise<void>;
+  /** Resolves to whether usable heading hardware exists. */
+  hasCompass(): Promise<boolean>;
+}
 
 let listener: EventSubscription | undefined;
 let errorListener: EventSubscription | undefined;
@@ -21,7 +62,7 @@ let requestId = 0;
 
 async function start(
   degreeUpdateRate: number | null,
-  callback: (data: HeadingData) => void,
+  callback: HeadingCallback,
   options: StartOptions = {}
 ): Promise<boolean> {
   const rate = degreeUpdateRate ?? 0;
@@ -110,8 +151,10 @@ async function stop(): Promise<void> {
   NativeCompassHeading.stop();
 }
 
-export default {
+const CompassHeading: CompassHeadingModule = {
   start,
   stop,
   hasCompass: (): Promise<boolean> => NativeCompassHeading.hasCompass(),
 };
+
+export default CompassHeading;

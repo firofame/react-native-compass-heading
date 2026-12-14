@@ -102,6 +102,18 @@ requires physical-device testing: verify flat and tilted portrait/landscape
 readings, sensor availability, and both north-reference modes. In particular,
 Samsung-specific accuracy reports cannot be verified with JVM tests alone.
 
+Checks that need neither an emulator nor Xcode (all run in CI on Linux):
+
+```sh
+yarn check:codegen   # run Codegen and verify the Kotlin/Obj-C++ modules match the spec
+yarn prepare         # build lib/
+yarn check:package   # verify npm tarball contents
+yarn check:types     # type-check type-tests/ against the built declarations
+```
+
+If you change `src/NativeCompassHeading.ts`, update both native modules;
+`yarn check:codegen` fails when a generated method or event is missing.
+
 CI runs on pushes to `master`, pull requests targeting `master`, and merge queue
 checks.
 
@@ -189,6 +201,9 @@ The `package.json` file contains various scripts for common tasks:
 - `yarn lint`: lint files with [ESLint](https://eslint.org/).
 - `yarn test`: run unit tests with [Jest](https://jestjs.io/).
 - `yarn prepare`: build the library's JavaScript and TypeScript declarations.
+- `yarn check:codegen`: generate the Turbo Module spec for both platforms and check the native modules implement it.
+- `yarn check:package`: check the npm package contents (after `yarn prepare`).
+- `yarn check:types`: type-check the public API from the built declarations (after `yarn prepare`).
 - `yarn example start`: start the Metro server for the example app.
 - `yarn example android`: run the example app on Android.
 - `yarn example ios`: run the example app on iOS.
