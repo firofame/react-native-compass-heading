@@ -57,6 +57,25 @@ jobs:
       - name: Build package
         run: yarn prepare
 
+      - name: Check package contents
+        run: yarn check:package
+
+      - name: Type-check public API from built declarations
+        run: yarn check:types
+
+  codegen:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Verify New Architecture codegen spec matches native modules
+        run: yarn check:codegen
+
   build-android:
     runs-on: ubuntu-latest
 

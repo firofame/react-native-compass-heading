@@ -260,6 +260,45 @@ away from magnetic interference; availability alone says nothing about accuracy.
   or sensor-health indicator. Device-specific accuracy needs physical-device
   verification; a simulator build cannot establish it.
 
+### TypeScript
+
+The package ships its own declarations. Besides `HeadingData`, `HeadingError`
+and `StartOptions`, it exports `HeadingCallback`, `HeadingErrorCallback`,
+`CompassHeadingModule` (the default export's type) and `HeadingErrorCode`, a
+union of the documented error codes that still accepts any string.
+
+### Testing with Jest
+
+The native module is not available under Jest. Use the bundled mock, which
+needs no native code:
+
+```js
+jest.mock('react-native-compass-heading', () =>
+  require('react-native-compass-heading/mock')
+);
+```
+
+Drive it from your tests:
+
+```ts
+import {
+  emitHeading,
+  emitError,
+  setCompassAvailable,
+  isRunning,
+  reset,
+} from 'react-native-compass-heading/mock';
+
+afterEach(reset);
+
+emitHeading({ heading: 90, accuracy: 5 }); // calls the active start() callback
+emitError({ code: 'location_unavailable', message: 'No fix' }); // calls onError
+setCompassAvailable(false); // hasCompass() -> false, start() rejects not_available
+```
+
+The mock validates arguments like the real module but applies no degree
+filtering. Wrap its methods with `jest.spyOn` to assert calls.
+
 ### Validation and errors
 
 - A negative, `NaN`, or infinite rate rejects with `RangeError`; a non-function

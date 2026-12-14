@@ -10,6 +10,11 @@
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
+    "./mock": {
+      "react-native-compass-heading-source": "./src/mock.ts",
+      "types": "./lib/typescript/src/mock.d.ts",
+      "default": "./lib/module/mock.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -26,6 +31,7 @@
     "!android/gradlew",
     "!android/gradlew.bat",
     "!android/local.properties",
+    "!android/src/test",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
@@ -38,7 +44,10 @@
     "typecheck": "tsc",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "test": "jest",
-    "release": "release-it --only-version"
+    "release": "release-it --only-version",
+    "check:codegen": "node scripts/check-codegen.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "check:types": "tsc -p tsconfig.consumer.json"
   },
   "keywords": [
     "react-native",
