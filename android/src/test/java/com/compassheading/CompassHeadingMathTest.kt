@@ -1,5 +1,6 @@
 package com.compassheading
 
+import android.hardware.SensorManager
 import android.view.Surface
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -73,5 +74,20 @@ class CompassHeadingMathTest {
     matrix[4] = 0.0011f
     matrix[8] = 0.0011f
     assertHeading(0.0, matrix, Surface.ROTATION_0)
+  }
+
+  @Test
+  fun accuracyPrefersRotationVectorEstimate() {
+    assertEquals(10.0, CompassHeadingMath.accuracyDegrees(
+      SensorManager.SENSOR_STATUS_ACCURACY_LOW, Math.toRadians(10.0).toFloat()
+    ), 0.001)
+  }
+
+  @Test
+  fun accuracyFallsBackToSensorStatus() {
+    assertEquals(15.0, CompassHeadingMath.accuracyDegrees(SensorManager.SENSOR_STATUS_ACCURACY_HIGH, -1f), 0.0)
+    assertEquals(30.0, CompassHeadingMath.accuracyDegrees(SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM), 0.0)
+    assertEquals(45.0, CompassHeadingMath.accuracyDegrees(SensorManager.SENSOR_STATUS_ACCURACY_LOW), 0.0)
+    assertEquals(180.0, CompassHeadingMath.accuracyDegrees(SensorManager.SENSOR_STATUS_UNRELIABLE), 0.0)
   }
 }
