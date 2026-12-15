@@ -38,6 +38,8 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
   private var hasGravity = false
   private var hasGeomagnetic = false
   private var lastHeading: Double? = null
+  private var sensorStatus = SensorManager.SENSOR_STATUS_UNRELIABLE
+  private var rotationEstimate: Float? = null
   private var updateRate = 1.0
   private var updating = false
   private var useTrueNorth = false
@@ -70,6 +72,8 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
     hasGravity = false
     hasGeomagnetic = false
     lastHeading = null
+    sensorStatus = SensorManager.SENSOR_STATUS_UNRELIABLE
+    rotationEstimate = null
     updateRate = degreeUpdateRate
     this.useTrueNorth = useTrueNorth
     declination = null
@@ -219,6 +223,8 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
 
     if (usingRotationVector) {
       if (event.sensor.type != Sensor.TYPE_ROTATION_VECTOR) return
+      sensorStatus = event.accuracy
+      rotationEstimate = event.values.getOrNull(4)
       SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
     } else {
       val values: FloatArray
@@ -230,6 +236,7 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
           hasGravity = true
         }
         Sensor.TYPE_MAGNETIC_FIELD -> {
+          sensorStatus = event.accuracy
           values = geomagnetic
           initialized = hasGeomagnetic
           hasGeomagnetic = true
@@ -265,13 +272,17 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
     if (previous == null || updateRate == 0.0 || min(difference, 360 - difference) > updateRate) {
       lastHeading = heading
       emitOnHeadingUpdated(Arguments.createMap().apply {
-        putDouble("heading", heading.toInt().toDouble())
-        putDouble("accuracy", 1.0)
+        putDouble("heading", heading)
+        putDouble("accuracy", CompassHeadingMath.accuracyDegrees(sensorStatus, rotationEstimate))
       })
     }
   }
 
-  override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
+  @Synchronized
+  override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
+    val headingSensor = if (usingRotationVector) Sensor.TYPE_ROTATION_VECTOR else Sensor.TYPE_MAGNETIC_FIELD
+    if (sensor.type == headingSensor) sensorStatus = accuracy
+  }
 
   override fun invalidate() {
     stop()

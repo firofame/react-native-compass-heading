@@ -17,7 +17,13 @@
         "example/android",
         "!example/android/.gradle",
         "!example/android/build",
-        "!example/android/app/build"
+        "!example/android/app/build",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/react-native.config.js",
+        "$TURBO_ROOT$/android/**",
+        "!$TURBO_ROOT$/android/build/**",
+        "!$TURBO_ROOT$/android/.cxx/**",
+        "$TURBO_ROOT$/src/**"
       ],
       "outputs": []
     },
@@ -37,7 +43,11 @@
         "example/package.json",
         "example/ios",
         "!example/ios/build",
-        "!example/ios/Pods"
+        "!example/ios/Pods",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/*.podspec",
+        "$TURBO_ROOT$/ios/**",
+        "$TURBO_ROOT$/src/**"
       ],
       "outputs": []
     }

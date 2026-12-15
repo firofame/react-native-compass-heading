@@ -196,8 +196,7 @@ configuration.
   than the rate. A change equal to the rate is suppressed; smaller changes
   accumulate relative to the last emitted heading, not the last sensor sample.
 - The comparison happens after true-north correction (when enabled) and
-  screen-orientation adjustment, and before any
-  Android integer truncation. Orientation-only changes follow the same filter.
+  screen-orientation adjustment. Orientation-only changes follow the same filter.
 - North wraps correctly: `359` to `1` is a two-degree change, not `358` degrees.
   At rate `3`, it is suppressed; a subsequent reading of `3` is emitted because
   it is four degrees from the last emitted `359`.
@@ -221,8 +220,8 @@ reported precision are intentionally different:
 | Heading calculation | Android's fused `TYPE_ROTATION_VECTOR`, with accelerometer/magnetometer fallback; sampled at `SENSOR_DELAY_GAME`          | Core Location's magnetic heading; no additional library smoothing                                                        |
 | True-north mode     | Adds Android's `GeomagneticField` declination from location and current time                                              | Uses Core Location's `trueHeading` with location updates enabled                                                         |
 | Invalid readings    | Samples without a valid rotation matrix or a horizontal screen-edge projection are ignored                                | Readings with negative `headingAccuracy` are ignored                                                                     |
-| Reported `heading`  | Truncated to integer degrees after filtering                                                                              | Core Location's fractional degrees are preserved                                                                         |
-| Reported `accuracy` | Constant `1` for compatibility; **not** an accuracy estimate                                                              | Core Location's estimated heading uncertainty in degrees                                                                 |
+| Reported `heading`  | Fractional degrees                                                                                                        | Core Location's fractional degrees are preserved                                                                         |
+| Reported `accuracy` | Estimated uncertainty in degrees: the rotation vector's own estimate when available, else ≈15/30/45/180 from the sensor's high/medium/low/unreliable calibration status | Core Location's estimated heading uncertainty in degrees                                                                 |
 | Screen rotation     | Projects the top screen edge from the rotation matrix for all four display rotations before calculating azimuth           | Core Location's `headingOrientation`, set from the active window scene's interface orientation                           |
 
 Both platforms account for screen orientation before calculating heading, then
@@ -256,8 +255,10 @@ away from magnetic interference; availability alone says nothing about accuracy.
   the degree filter, rather than adding a fixed angle to a tilted heading.
   When that edge points almost exactly up or down, its horizontal heading is undefined;
   Android suppresses those samples until the device is tilted away from vertical.
-- Android's `accuracy: 1` is retained for compatibility and is not a calibration
-  or sensor-health indicator. Device-specific accuracy needs physical-device
+- Android's `accuracy` is a coarse estimate: when the rotation vector does not
+  report its own uncertainty, it is derived from the sensor's calibration status
+  (high ≈ 15°, medium ≈ 30°, low ≈ 45°, unreliable = 180°). A large value
+  suggests recalibrating. Device-specific accuracy needs physical-device
   verification; a simulator build cannot establish it.
 
 ### TypeScript
