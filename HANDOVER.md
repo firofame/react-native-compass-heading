@@ -1,12 +1,7 @@
 # Handover
 
-Published RN library for compass heading (iOS/Android), New Architecture only.
-
-## Decisions (why)
-
-- Requires RN 0.82+ with Turbo Modules; old architecture dropped.
-- Dependabot bumps merged as they come; vulnerable transitive deps patched.
+What the code can't tell you: options we rejected, and why. The code already shows what we chose.
 
 ## Rejected options
 
-- None recorded yet. Add them here as they come up.
+- Supporting the old React Native architecture: only RN 0.82+ with Turbo Modules is supported.
